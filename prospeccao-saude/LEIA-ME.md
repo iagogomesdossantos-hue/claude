@@ -60,8 +60,9 @@ Marque conforme for fazendo:
       dia, e para tudo se mais de 3% dos e-mails voltarem. Se as respostas
       de clientes começarem a cair em spam, pare e crie um domínio só para
       a prospecção.
-- [ ] **SPF, DKIM e DMARC** configurados no `studiolumes.com.br`. O
-      comando `sellbird warmup studiolumes.com.br` confere isso.
+- [ ] **SPF, DKIM e DMARC** configurados no `studiolumes.com.br`. No hPanel
+      da Hostinger: E-mails, Configurações de DNS (ou "Saúde do e-mail"),
+      e ative os três. Depois confira com `sellbird warmup studiolumes.com.br`.
 - [ ] **Data do primeiro envio.** No dia em que ligar o envio, coloque a data
       em `warmup.start_date` (formato AAAA-MM-DD), para a rampa começar
       devagar.
@@ -92,18 +93,21 @@ cd ~/sellbird && source .venv/bin/activate
 Abra `~/sellbird/sellbird.local.yaml`, `~/sellbird/skills/product_knowledge.md`
 e `~/sellbird/skills/email_rules.md` e troque tudo que diz `PREENCHER`.
 
-### 3. Chaves
-Copie o arquivo de exemplo e preencha o DataForSEO e o Gmail:
+### 3. Senha do e-mail e chave do DataForSEO
+O instalador já criou o arquivo `~/sellbird/.env` com os dados da Hostinger
+(`smtp.hostinger.com`, porta 465, e `imap.hostinger.com`, porta 993). Abra
+esse arquivo num editor de texto e preencha:
 
-```bash
-cp .env.example .env
-```
+- `SMTP_PASSWORD=` e `IMAP_PASSWORD=`: a senha do `iagogomes@studiolumes.com.br`.
+- `DATAFORSEO_LOGIN=` e `DATAFORSEO_PASSWORD=`: o login da sua conta no
+  DataForSEO.
 
-Depois conecte o Gmail:
+Esse arquivo fica só no seu computador. Nunca mande a senha por chat ou
+e-mail para ninguém.
 
-```bash
-sellbird gmail auth
-```
+Os e-mails que o sellbird envia por SMTP não aparecem na pasta "Enviados"
+do seu webmail; o histórico fica no painel do sellbird (`sellbird dashboard`).
+As respostas chegam normalmente na sua caixa de entrada.
 
 ### 4. Ligar os sinais que importam
 

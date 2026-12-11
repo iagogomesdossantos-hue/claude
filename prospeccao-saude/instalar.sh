@@ -70,6 +70,23 @@ copiar "$AQUI/skills/email_rules.md" skills/email_rules.md
 copiar "$AQUI/skills/product_knowledge.md" skills/product_knowledge.md
 cp "$AQUI/whatsapp_lista.py" whatsapp_lista.py
 
+# E-mail da Hostinger. Só cria o .env se ele ainda não existe; a senha você
+# coloca depois, direto no arquivo (nunca mande a senha para ninguém).
+if [ ! -e .env ]; then
+  cp .env.example .env
+  sed -i.bak \
+    -e 's|^SMTP_HOST=.*|SMTP_HOST=smtp.hostinger.com|' \
+    -e 's|^SMTP_PORT=.*|SMTP_PORT=465|' \
+    -e 's|^SMTP_USERNAME=.*|SMTP_USERNAME=iagogomes@studiolumes.com.br|' \
+    -e 's|^IMAP_HOST=.*|IMAP_HOST=imap.hostinger.com|' \
+    -e 's|^IMAP_PORT=.*|IMAP_PORT=993|' \
+    -e 's|^IMAP_USERNAME=.*|IMAP_USERNAME=iagogomes@studiolumes.com.br|' \
+    .env && rm -f .env.bak
+  echo "Criado: .env (falta a senha do e-mail em SMTP_PASSWORD e IMAP_PASSWORD)"
+else
+  echo "Mantive o seu .env (já existia)."
+fi
+
 echo
 echo "Pronto. Próximos passos estão no LEIA-ME.md, a partir do passo 2."
 echo "Para usar o sellbird, entre na pasta e ative o ambiente:"

@@ -93,7 +93,9 @@ icp:
 channels:
   email:
     enabled: true
-    provider: "gmail"            # gmail (Google Workspace) é o recomendado
+    # E-mail da Hostinger: envio por SMTP e leitura das respostas por IMAP.
+    # Servidores e usuário ficam no arquivo .env (o instalar.sh já preenche).
+    provider: "smtp"
     # Domínio principal (studiolumes.com.br): limite baixo para proteger o
     # e-mail do dia a dia do Studio. Não passe de 20 por dia.
     max_daily_sends: 20
