@@ -60,9 +60,11 @@ Marque conforme for fazendo:
       dia, e para tudo se mais de 3% dos e-mails voltarem. Se as respostas
       de clientes começarem a cair em spam, pare e crie um domínio só para
       a prospecção.
-- [ ] **SPF, DKIM e DMARC** configurados no `studiolumes.com.br`. No hPanel
-      da Hostinger: E-mails, Configurações de DNS (ou "Saúde do e-mail"),
-      e ative os três. Depois confira com `sellbird warmup studiolumes.com.br`.
+- [x] **SPF, DKIM e DMARC** configurados no `studiolumes.com.br` (conferido
+      na Hostinger em 11/12/2026: SPF com `_spf.mail.hostinger.com`, as três
+      chaves DKIM `hostingermail-a/b/c`, DMARC `p=none` e MX da Hostinger).
+      A caixa `iagogomes@` foi criada nesse mesmo dia, então é nova: a rampa
+      de aquecimento (5 e-mails no 1º dia, +2 por dia) é importante.
 - [ ] **Data do primeiro envio.** No dia em que ligar o envio, coloque a data
       em `warmup.start_date` (formato AAAA-MM-DD), para a rampa começar
       devagar.
