@@ -3,43 +3,51 @@
 # Este arquivo vai na pasta do sellbird com o nome sellbird.local.yaml
 # (o instalar.sh copia para você). Ele substitui o sellbird.yaml inteiro.
 #
-# Tudo que está marcado PREENCHER precisa ser trocado pelos seus dados antes
-# de ligar o envio. Os textos de exemplo mostram o formato.
+# O que ainda está marcado PREENCHER precisa ser completado antes de ligar o
+# envio.
 
 persona:
-  name: "PREENCHER"                      # seu nome, como assina os e-mails
-  company: "PREENCHER"                   # nome da sua empresa
-  role: "Criação de sites para a área da saúde"
-  email: "PREENCHER@seudominio.com.br"   # o e-mail que vai enviar
+  name: "Iago"                           # como assina os e-mails
+  company: "Studio Lumes"
+  role: "Especialista em sites para a área da saúde"
+  # Recomendado: um domínio só para envio (ex.: iago@studiolumes-sites.com.br),
+  # para não arriscar o e-mail principal da empresa. Troque aqui quando tiver.
+  email: "iagogomes@studiolumes.com.br"
   linkedin: ""
   tone: "simples, direto e cordial, como uma conversa entre profissionais; português do Brasil, sem formalidade exagerada"
 
 product:
-  name: "Sites para clínicas e consultórios"
+  name: "Sites para a área da saúde (Studio Lumes)"
   description: >-
-    Site profissional para clínicas, consultórios, médicos, nutricionistas e
-    hospitais, feito para quem pesquisa no Google conseguir conhecer o serviço
-    e marcar consulta pelo WhatsApp ou por agendamento online. PREENCHER: o que
-    o site inclui (páginas, domínio, hospedagem, prazo de entrega).
-  pricing: "PREENCHER (exemplo: a partir de R$ 1.500, ou R$ 150 por mês com hospedagem)"
+    Sites para clínicas, consultórios, médicos, dentistas, nutricionistas e
+    hospitais, feitos pelo Studio Lumes, especialista na área da saúde. Dois
+    formatos: o site completo, com várias páginas, botão de WhatsApp,
+    agendamento online ligado à agenda da clínica e otimização para aparecer
+    no Google; e o site de uma página só (one page), com tudo isso numa
+    página. Entrega em 15 dias, em três etapas: pesquisa, protótipo e
+    implementação. Inclui 3 meses de manutenção grátis. Domínio e hospedagem
+    ficam por conta e no nome do cliente.
+  pricing: "Site de uma página: R$ 2.000. Site completo: R$ 3.000. Domínio e hospedagem por conta do cliente."
   key_benefits:
-    - "Pacientes encontram a clínica no Google e marcam consulta pelo WhatsApp"
-    - "Aparece melhor no Google Maps e na busca da cidade"
-    - "Passa confiança: serviços, equipe, endereço e convênios num só lugar"
-    - "Feito dentro das regras de publicidade do CFM e do CFN"
+    - "Pacientes encontram a clínica no Google e marcam consulta direto, pelo WhatsApp ou pela agenda online"
+    - "Agendamento online ligado à agenda que a clínica já usa"
+    - "Otimizado para aparecer no Google e no Google Maps da cidade"
+    - "Pronto em 15 dias, com 3 meses de manutenção grátis"
+    - "Especialista em saúde: feito dentro das regras de publicidade do CFM, CFO e CFN"
   objection_responses:
     "já tenho instagram": "O Instagram é ótimo para quem já te segue. O site é para quem ainda não te conhece e pesquisa no Google, e ele leva essa pessoa direto para o seu WhatsApp."
-    "está caro": "Entendo. Uma consulta a mais por mês já costuma pagar o site. Posso te mostrar uma opção mais enxuta?"
+    "está caro": "Entendo. Uma consulta a mais por mês já costuma pagar o site. Também tenho a versão de uma página só, que sai por R$ 2.000 e já tem o botão de WhatsApp e a agenda online."
+    "hospedagem": "O domínio e a hospedagem ficam no nome da clínica, então o site é inteiro de vocês. Eu ajudo a contratar e deixo tudo configurado."
     "já tenho site": "Que bom. Posso te mandar duas ou três melhorias rápidas que vi nele, sem compromisso?"
     "não tenho tempo": "Eu cuido de tudo. Preciso só de 15 minutos seus para entender a clínica, o resto é comigo."
   offer:
-    primary: "PREENCHER (exemplo: site completo com agendamento pelo WhatsApp)"
+    primary: "Site completo por R$ 3.000, ou site de uma página por R$ 2.000, prontos em 15 dias e com 3 meses de manutenção grátis"
     entry: "Uma análise grátis da presença da clínica no Google, com 3 melhorias"
     goal: "get_reply"                    # começar uma conversa, não vender no primeiro e-mail
     booking_method: "ask_preference"
     booking_url: ""
     meeting_duration: "15 minutos"
-    meeting_owner: ""
+    meeting_owner: "Iago"
 
 icp:
   # Cada item vira uma busca no Google Maps em cada cidade.
@@ -74,12 +82,12 @@ icp:
     - "Médica"
     - "Dentista"
     - "Owner"
-  # PREENCHER: as cidades onde você quer vender. Comece com uma só.
+  # As cidades onde você quer vender. Comece com uma só.
   geography:
-    - "Campinas, SP"
-  # Opcional: "latitude,longitude,raio_km" por cidade. Sem isso o sellbird
-  # descobre sozinho pelo OpenStreetMap.
-  geo_coordinates: {}
+    - "Salvador, BA"
+  # "latitude,longitude,raio_km" por cidade: o centro de Salvador e 25 km.
+  geo_coordinates:
+    "Salvador, BA": "-12.9714,-38.5014,25"
   hiring_signals: []
 
 channels:
@@ -91,6 +99,11 @@ channels:
     send_to_risky: false
     max_bounce_rate: 0.05
     min_write_score: 0
+    # Seus sites: links para eles podem ir nas respostas sem ser barrados.
+    link_domains:
+      - "studiolumes.com.br"
+      - "drbernardofontes.com.br"
+      - "lifesportbressy.com.br"
     follow_ups: true
     # Só em horário comercial, de segunda a sexta.
     send_window:
@@ -132,7 +145,8 @@ writer:
 
 compliance:
   # LGPD: diga quem você é. Coloque o nome da empresa, o CNPJ e o endereço.
-  postal_address: "PREENCHER (Razão social, CNPJ 00.000.000/0001-00, endereço, cidade, UF)"
+  # PREENCHER: acrescente o endereço da empresa (rua, número, cidade, UF).
+  postal_address: "Studio Lumes Design e Marketing LTDA, CNPJ 32.216.926/0001-05"
   opt_out_line: "Se não fizer sentido para você, é só me responder e eu não envio mais nada."
   # Nunca enviar para estes: seus clientes atuais, concorrentes.
   do_not_contact: []

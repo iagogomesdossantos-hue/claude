@@ -48,14 +48,15 @@ Claude. **Nada é enviado sem a sua aprovação.**
 
 Marque conforme for fazendo:
 
-- [ ] **Sua oferta.** No `sellbird.local.yaml` e no `skills/product_knowledge.md`,
-      troque tudo que está escrito `PREENCHER`: seu nome, sua empresa, o que
-      o site inclui, o preço, e 2 ou 3 exemplos de sites que você já fez.
-- [ ] **Cidades.** Em `geography`, coloque a cidade onde quer começar
-      (comece com uma só).
-- [ ] **Dados da empresa para a LGPD.** Em `postal_address`: razão social,
-      CNPJ e endereço. Vai no rodapé de todo e-mail frio.
-- [ ] **Um domínio só para envio**, por exemplo `suaempresa-sites.com.br`.
+- [x] **Sua oferta.** Preenchida: Studio Lumes, site completo por R$ 3.000
+      e site de uma página por R$ 2.000, 15 dias, 3 meses de manutenção
+      grátis, e os exemplos do portfólio.
+- [x] **Cidade.** Salvador, BA.
+- [ ] **Endereço da empresa para a LGPD.** Razão social e CNPJ já estão em
+      `postal_address`. Falta acrescentar o endereço (rua, número, cidade, UF).
+- [ ] **Um domínio só para envio**, por exemplo `studiolumes-sites.com.br`.
+      Por enquanto a configuração usa `iagogomes@studiolumes.com.br`; troque em
+      `persona.email` quando tiver o domínio novo.
       Nunca use o seu domínio principal: se ele cair em spam, você perde o
       seu e-mail do dia a dia.
 - [ ] **Google Workspace** nesse domínio (cerca de R$ 40 por mês), com SPF,
@@ -131,7 +132,7 @@ sellbird companies
 ### 6. Lista de WhatsApp
 
 ```bash
-python whatsapp_lista.py --assinatura "Seu Nome"
+python whatsapp_lista.py --assinatura "Iago, Studio Lumes"
 ```
 
 Abra `whatsapp_clinicas.csv` no Excel ou no Google Planilhas. As clínicas sem
