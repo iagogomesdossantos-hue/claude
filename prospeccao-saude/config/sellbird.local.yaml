@@ -145,8 +145,8 @@ writer:
 
 compliance:
   # LGPD: diga quem você é. Coloque o nome da empresa, o CNPJ e o endereço.
-  # PREENCHER: acrescente o endereço da empresa (rua, número, cidade, UF).
-  postal_address: "Studio Lumes Design e Marketing LTDA, CNPJ 32.216.926/0001-05"
+  # Dados da Receita Federal (CNPJ ativo).
+  postal_address: "Studio Lumes Design e Marketing LTDA, CNPJ 32.216.926/0001-05. Av. Tancredo Neves, 2539, Edif. CEO Salvador Shopping, Torre Londres, sala 2513, Caminho das Árvores, Salvador, BA, CEP 41820-021"
   opt_out_line: "Se não fizer sentido para você, é só me responder e eu não envio mais nada."
   # Nunca enviar para estes: seus clientes atuais, concorrentes.
   do_not_contact: []

@@ -52,8 +52,8 @@ Marque conforme for fazendo:
       e site de uma página por R$ 2.000, 15 dias, 3 meses de manutenção
       grátis, e os exemplos do portfólio.
 - [x] **Cidade.** Salvador, BA.
-- [ ] **Endereço da empresa para a LGPD.** Razão social e CNPJ já estão em
-      `postal_address`. Falta acrescentar o endereço (rua, número, cidade, UF).
+- [x] **Dados da empresa para a LGPD.** Razão social, CNPJ e endereço
+      (da Receita Federal) estão em `postal_address`.
 - [ ] **Um domínio só para envio**, por exemplo `studiolumes-sites.com.br`.
       Por enquanto a configuração usa `iagogomes@studiolumes.com.br`; troque em
       `persona.email` quando tiver o domínio novo.
