@@ -54,16 +54,17 @@ Marque conforme for fazendo:
 - [x] **Cidade.** Salvador, BA.
 - [x] **Dados da empresa para a LGPD.** Razão social, CNPJ e endereço
       (da Receita Federal) estão em `postal_address`.
-- [ ] **Um domínio só para envio**, por exemplo `studiolumes-sites.com.br`.
-      Por enquanto a configuração usa `iagogomes@studiolumes.com.br`; troque em
-      `persona.email` quando tiver o domínio novo.
-      Nunca use o seu domínio principal: se ele cair em spam, você perde o
-      seu e-mail do dia a dia.
-- [ ] **Google Workspace** nesse domínio (cerca de R$ 40 por mês), com SPF,
-      DKIM e DMARC configurados. O comando `sellbird warmup` confere isso.
-- [ ] **Aquecimento do domínio** por 2 a 4 semanas antes de enviar em volume
-      (o sellbird recomenda o TrulyInbox). Coloque a data em que começou em
-      `warmup.start_date`.
+- [x] **E-mail de envio.** Você escolheu usar o domínio principal,
+      `iagogomes@studiolumes.com.br`. Para proteger o e-mail do Studio, a
+      configuração envia no máximo 20 por dia, começa com 5 e sobe 2 por
+      dia, e para tudo se mais de 3% dos e-mails voltarem. Se as respostas
+      de clientes começarem a cair em spam, pare e crie um domínio só para
+      a prospecção.
+- [ ] **SPF, DKIM e DMARC** configurados no `studiolumes.com.br`. O
+      comando `sellbird warmup studiolumes.com.br` confere isso.
+- [ ] **Data do primeiro envio.** No dia em que ligar o envio, coloque a data
+      em `warmup.start_date` (formato AAAA-MM-DD), para a rampa começar
+      devagar.
 - [ ] **Conta no DataForSEO** (dataforseo.com), para buscar no Google Maps.
       Custa centavos por busca; uma cidade inteira sai por menos de US$ 1.
       Sem ela, dá para testar com o OpenStreetMap, que é grátis mas tem

@@ -94,10 +94,13 @@ channels:
   email:
     enabled: true
     provider: "gmail"            # gmail (Google Workspace) é o recomendado
-    max_daily_sends: 30
+    # Domínio principal (studiolumes.com.br): limite baixo para proteger o
+    # e-mail do dia a dia do Studio. Não passe de 20 por dia.
+    max_daily_sends: 20
     require_approval: true       # nada sai sem você aprovar
     send_to_risky: false
-    max_bounce_rate: 0.05
+    # Para tudo se mais de 3% dos e-mails voltarem (padrão do sellbird: 5%).
+    max_bounce_rate: 0.03
     min_write_score: 0
     # Seus sites: links para eles podem ir nas respostas sem ser barrados.
     link_domains:
@@ -112,10 +115,14 @@ channels:
       weekdays_only: true
       recipient_timezone: false
     warmup:
-      start_date: ""             # PREENCHER com a data em que ligou o aquecimento (AAAA-MM-DD)
-      min_days: 14
+      # O domínio já existe e tem histórico, então não precisa esperar: o
+      # envio começa devagar (5 no primeiro dia, mais 2 por dia, até 20).
+      # PREENCHER com a data do primeiro envio (AAAA-MM-DD), no dia em que
+      # for ligar o sellbird. Em branco, não há rampa.
+      start_date: ""
+      min_days: 0
       start_sends: 5
-      daily_increase: 3
+      daily_increase: 2
       dkim_selector: ""
     signature:
       logo: ""
