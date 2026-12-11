@@ -1,0 +1,94 @@
+diff --git a/sellbird/collectors/discover.py b/sellbird/collectors/discover.py
+index 05df29c..a096572 100644
+--- a/sellbird/collectors/discover.py
++++ b/sellbird/collectors/discover.py
+@@ -262,6 +262,29 @@ def business_name(title: str, domain: str) -> str:
+     return name_from_domain(domain) if stem else title
+ 
+ 
++# Social profiles, chat links and link-in-bio pages. A Maps listing that gives
++# one of these as its website has no website of its own: for a small clinic or
++# shop that is common, and it is the NO_WEBSITE cohort, not junk.
++SOCIAL_ONLY_HOST_RE = re.compile(
++    r"(^|\.)(instagram\.com|facebook\.com|fb\.com|fb\.me|tiktok\.com|"
++    r"wa\.me|whatsapp\.com|linktr\.ee|beacons\.ai|bio\.link|linkin\.bio)$", re.I)
++
++
++def social_only(biz: "Business") -> bool:
++    """Turn a listing whose website is a social profile into one with none.
++
++    Only a listing with its own id (a Maps or OSM entry) is kept this way: it
++    is a real business. A bare social URL from a web search has nothing behind
++    it and stays junk. The profile link is kept in ``website`` for the
++    operator; the empty domain keeps it out of website profiling.
++    """
++    if not (biz.domain and biz.external_id and SOCIAL_ONLY_HOST_RE.search(biz.domain)):
++        return False
++    biz.domain = ""
++    biz.has_website = False
++    return True
++
++
+ def is_junk(domain: str, name: str = "") -> bool:
+     """True when this row would pollute the database rather than fill it."""
+     if domain:
+@@ -1841,6 +1864,7 @@ async def run_discovery(
+                         # Judged on the host as found first: jobs.lever.co
+                         # stripped would be lever.co, a vendor, not junk.
+                         biz.domain = company_host(biz.domain)
++                    social_only(biz)
+                     if is_junk(biz.domain, biz.raw_title or biz.name):
+                         report.junk += 1
+                         continue
+diff --git a/tests/test_discover.py b/tests/test_discover.py
+index 8bf6b38..1dfd8fe 100644
+--- a/tests/test_discover.py
++++ b/tests/test_discover.py
+@@ -1770,3 +1770,47 @@ async def test_osm_maps_food_and_drink_terms():
+     assert provider._tags("esnaf lokantası") == ["amenity=restaurant"]
+     assert provider._tags("meyhane") == ["amenity=restaurant", "amenity=bar"]
+     assert provider._tags("kafe") == ["amenity=cafe"]
++
++
++# ── A social profile listed as the website ──
++# Many small clinics put their Instagram or WhatsApp link in the "website"
++# field of their Google listing. That is a business with no website, the best
++# prospect for someone selling websites, not a row to drop as junk.
++
++
++@pytest.mark.parametrize("url", [
++    "https://www.instagram.com/clinicaexemplo/",
++    "https://instagram.com/clinicaexemplo",
++    "https://m.facebook.com/clinicaexemplo",
++    "https://wa.me/5511999999999",
++    "https://api.whatsapp.com/send?phone=5511999999999",
++    "https://linktr.ee/clinicaexemplo",
++])
++@pytest.mark.asyncio
++async def test_social_profile_as_website_is_a_business_with_no_website(
++        state, config, register, url):
++    found = biz(name="Clínica Exemplo", domain=D.normalize_domain(url), website=url,
++                external_id="dataforseo_maps:cid-1", has_website=True,
++                phone="+55 11 99999-9999")
++    register(FakeProvider([[found]]))
++    report = await D.run_discovery(state, config, "fake",
++                                   [D.DiscoveryQuery(term="clínica", location="São Paulo")])
++    assert report.junk == 0
++    assert report.new_companies == 1
++    company = await state.get_company_by_external_id("dataforseo_maps:cid-1")
++    assert company is not None
++    assert company.domain == ""             # nothing to profile
++    assert company.website == url           # the link is kept for the operator
++    assert company.phone == "+55 11 99999-9999"
++    assert len(await state.cohort(["NO_WEBSITE"])) == 1
++
++
++@pytest.mark.asyncio
++async def test_social_profile_without_a_listing_id_is_still_junk(state, config, register):
++    # From a web search there is no business behind it to keep.
++    register(FakeProvider([[biz(name="Clínica", domain="instagram.com",
++                                website="https://instagram.com/x")]]))
++    report = await D.run_discovery(state, config, "fake",
++                                   [D.DiscoveryQuery(term="clínica", location="São Paulo")])
++    assert report.junk == 1
++    assert report.new_companies == 0

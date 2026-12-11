@@ -1,0 +1,243 @@
+diff --git a/sellbird/agents/handler.py b/sellbird/agents/handler.py
+index d37c411..90af90b 100644
+--- a/sellbird/agents/handler.py
++++ b/sellbird/agents/handler.py
+@@ -96,10 +96,13 @@ BARE_OPT_OUTS = {"stop", "unsubscribe", "remove", "remove me", "opt out",
+                  "non merci", "arret", "arreter", "desabonner", "desabonnement",
+                  "desabonnez-moi", "desinscrire", "desinscription", "desinscrivez-moi",
+                  "retirer", "retirez-moi",
++                 # Portuguese (Brazil), compared without accents.
++                 "pare", "parar", "sair", "remover", "descadastrar", "descadastro",
++                 "nao obrigado", "nao obrigada",
+                  "הסר", "הסירו", "הסירי", "תסיר", "תסירו", "להסיר", "הסרה", "להסרה"}
+ # Said around a bare opt-out without changing it ("הסר בבקשה", "הסר, תודה").
+ _BARE_COURTESIES = {"בבקשה", "נא", "תודה", "רבה", "por", "favor", "gracias", "saludos",
+-                    "merci", "svp", "sil", "vous", "plait"}
++                    "merci", "svp", "sil", "vous", "plait", "obrigado", "obrigada", "att"}
+ _MOBILE_SIGNATURE_RE = re.compile(
+     r"^[ \t\u200e\u200f]*(?:sent from my \w[^\n]*|get outlook for \w[^\n]*"
+     r"|sent from \w+ mail[^\n]*|נשלח מ[^\n]*|קבל(?:ו)? את outlook[^\n]*"
+@@ -239,6 +242,92 @@ SPANISH_NO_THANKS_RE = re.compile(
+     r"\bno,?[ \t]+(?:muchas[ \t]+)?gracias\b(?![ \t]+(?:a|por)\b)")
+ 
+ 
++# Portuguese (Brazil) opt-outs, matched like the Spanish ones: accent-free, a
++# line at a time, and only with the verb aimed at the sender. "Remova o fundo
++# da foto" is a request about work, "ele não me manda mais" is news, "não me
++# mande e-mail, me chama no WhatsApp" asks for another channel.
++_PT_US = r"(?:me|nos)"
++_PT_LIST = (r"(?:(?:sua|seu|suas|seus|essa|esse|esta|este|a|o|de|vosso|vossa)\s+)*"
++            r"(?:lista|base|cadastro|mailing|envio|contato|banco\s+de\s+dados)\w*")
++_PT_FROM = r"(?:da|do|das|dos|de|dessa|desse|desta|deste|nessa|desses|dessas)"
++_PT_MY = (r"(?:o\s+|os\s+)?(?:meu|meus|nosso|nossos|minha|minhas|nossa|nossas)\s+"
++          r"(?:e-?mail|email|contato|nome|endereco|dados|telefone|numero)\w*")
++_PT_MAIL = (r"(?:(?:mais|seus|esses|estes|nenhum|nenhuma|os|as|e)\s+)*(?:e-?mails?|emails?"
++            r"|mensage(?:m|ns)|propagandas?|ofertas?|contatos?|nada|isso|comunicacoes)")
++_PT_WRITE = (r"(?:mandar|enviar|escrever|contatar|procurar|ligar|perturbar|incomodar"
++             r"|encher)")
++_PT_REMOVE_CMD = (r"(?:remova|removam|remove|remover|tire|tirem|tira|tirar|exclua|excluam"
++                  r"|exclui|excluir|apague|apaguem|apaga|apagar|retire|retirem|retirar)")
++# The thought ends here: punctuation, the end of the line, or a comma that
++# doesn't go on to "but", "unless" or "if".
++_PT_SAY_END = (r"(?=[ \t]*(?:[.!;]|$|,(?![ \t]*(?:mas|porem|exceto|a[ \t]+menos|se|so|apenas)"
++               r"(?!\w))))")
++PORTUGUESE_OPT_OUT_PATTERNS = (
++    # Unsubscribe / take me off.
++    r"(?:me\s+|nos\s+)?descadastr\w+",
++    _PT_US + r"\s+" + _PT_REMOVE_CMD + r"(?:\s+" + _PT_FROM + r"\s+" + _PT_LIST
++    + "|" + _PT_SAY_END + ")",
++    _PT_REMOVE_CMD + r"[- ]" + _PT_US + r"(?:\s+" + _PT_FROM + r"\s+" + _PT_LIST
++    + "|" + _PT_SAY_END + ")",
++    _PT_REMOVE_CMD + r"\s+" + _PT_MY + r"(?:\s+" + _PT_FROM + r"\s+" + _PT_LIST
++    + "|" + _PT_SAY_END + ")",
++    # Don't send / write to me. The subjunctive is the command ("não me mande");
++    # the colloquial indicative ("não me manda mais") needs "mais".
++    r"nao\s+(?:" + _PT_US + r"\s+)?(?:mande|mandem|envie|enviem|escreva|escrevam|contate"
++    r"|contatem|procure|procurem|perturbe|perturbem|incomode|incomodem)(?!\w)"
++    r"(?:\s+" + _PT_MAIL + r"(?!\w)|(?:\s+mais)?" + _PT_SAY_END + ")",
++    r"nao\s+" + _PT_US + r"\s+(?:manda|envia|escreve|procura|perturba|incomoda)\s+mais(?!\w)",
++    # Stop sending / writing.
++    r"(?:pare|parem|para|parar|deixe|deixem|deixa|chega)\s+de\s+(?:" + _PT_US + r"\s+)?"
++    + _PT_WRITE,
++    r"(?:quero|queremos|gostaria\s+de|gostariamos\s+de|desejo|preciso)\s+parar\s+de\s+receber",
++    # Don't want to receive (any more).
++    r"nao\s+(?:quero|queremos|desejo|desejamos)\s+(?:mais\s+)?receber(?:\s+" + _PT_MAIL
++    + r"(?!\w)|" + _PT_SAY_END + ")",
++    r"nao\s+(?:quero|queremos|desejo|desejamos)\s+mais\s+(?:e-?mails?|emails?|mensage(?:m|ns)"
++    r"|contato)",
++    # Not interested, as the whole thought: not "não tenho interesse no plano anual".
++    r"(?:nao\s+(?:tenho|temos)\s+(?:nenhum\s+)?interesse|nao\s+(?:estou|estamos)\s+interessad[oa]s?"
++    r"|nao\s+(?:" + _PT_US + r"\s+)?interessa|sem\s+interesse)"
++    r"(?:\s+(?:no\s+momento|agora|por\s+enquanto|por\s+ora))?"
++    r"(?:,?\s+obrigad[oa]s?)?" + _PT_SAY_END,
++)
++PORTUGUESE_OPT_OUT_RE = re.compile(
++    r"(?<!\w)(?:" + "|".join(PORTUGUESE_OPT_OUT_PATTERNS) + r")(?!\w)", re.MULTILINE)
++# As with Spanish: the word before it negates or conditions it, or makes it
++# news about someone else; or the rest of its sentence narrows it to a time,
++# or asks to be written to another way. The model reads those instead.
++_PT_NOT_FINAL_BEFORE = {"se", "caso", "quando", "porque", "ainda", "como", "ele", "ela",
++                        "eles", "elas", "voce", "voces", "ja", "nunca", "talvez", "sera"}
++_PT_LAST_WORD_RE = re.compile(r"(\S+)[ \t]*\Z")
++_PT_NOT_FINAL_AFTER_RE = re.compile(
++    r"(?<!\w)(?:ate|antes\s+de|depois\s+de|a\s+partir\s+d|melhor|whatsapp|zap|por\s+telefone"
++    r"|me\s+(?:liga|ligue|chama|chame)|liga(?:r)?\s+pra\s+mim|segunda|terca|quarta|quinta"
++    r"|sexta|sabado|domingo|semana|mes|janeiro|fevereiro|marco|abril|maio|junho|julho"
++    r"|agosto|setembro|outubro|novembro|dezembro)(?!\w)")
++# "Não, obrigado": as with "no thanks". Not "sim ou não, obrigado", "por que
++# não", "ainda não", or "não, obrigado a você" / "obrigado pela mensagem".
++PORTUGUESE_NO_THANKS_RE = re.compile(
++    r"(?<!\bou )(?<!que )(?<!se )(?<!ainda )(?<!porque )"
++    r"\bnao,?[ \t]+(?:muito[ \t]+)?obrigad[oa]s?\b(?![ \t]+(?:a|ao|por|pel[oa]s?)\b)")
++
++
++def _portuguese_opt_out(text: str):
++    """The first Portuguese opt-out phrase in _accent_free_lines text that means it."""
++    for m in PORTUGUESE_OPT_OUT_RE.finditer(text):
++        line_start = text.rfind("\n", 0, m.start()) + 1
++        last = _PT_LAST_WORD_RE.search(text[max(line_start, m.start() - 40):m.start()])
++        before = last.group(1).strip("\"(-,") if last else ""
++        if before in _PT_NOT_FINAL_BEFORE:
++            continue
++        sentence_end = re.search(r"[.!?;\n]", text[m.end():])
++        after = text[m.end():m.end() + sentence_end.start()] if sentence_end else text[m.end():]
++        if _PT_NOT_FINAL_AFTER_RE.search(after):
++            continue
++        return m
++    return None
++
++
+ # French opt-outs, matched like the Spanish ones: accent-free, a line at a
+ # time, and only with the verb aimed at the sender. "Retirez-moi la TPS" asks
+ # for a discount, "il ne m'écrit plus" is news, "ne m'envoyez plus de
+@@ -452,13 +541,18 @@ def _opt_out_reason(their_text: str, own_words: str) -> dict | None:
+         return {"rule": "phrase", "matched": m.group(0),
+                 "why": f'Their reply contains "{m.group(0)}".'}
+     m = _french_opt_out(_accent_free_lines(their_text))
++    if m:
++        return {"rule": "phrase", "matched": m.group(0),
++                "why": f'Their reply contains "{m.group(0)}".'}
++    m = _portuguese_opt_out(_accent_free_lines(their_text))
+     if m:
+         return {"rule": "phrase", "matched": m.group(0),
+                 "why": f'Their reply contains "{m.group(0)}".'}
+     for line in their_text.split("\n"):
+         line = _flat(line)
+         m = (SPANISH_NO_THANKS_RE.search(_no_accents(line))
+-             or FRENCH_NO_THANKS_RE.search(_no_accents(line)))
++             or FRENCH_NO_THANKS_RE.search(_no_accents(line))
++             or PORTUGUESE_NO_THANKS_RE.search(_no_accents(line)))
+         if m:
+             return {"rule": "no_thanks", "matched": m.group(0),
+                     "why": f'Their reply says "{m.group(0)}" (no thanks).'}
+diff --git a/sellbird/config.py b/sellbird/config.py
+index d50081b..c72d36d 100644
+--- a/sellbird/config.py
++++ b/sellbird/config.py
+@@ -522,6 +522,16 @@ _SAYS_IT_STOPS_FR_RE = re.compile(
+     r"|\blaiss\w*\s+tranquilles?"
+     r"|\bplus\s+(?:jamais\s+)?(?:de\s+)?(?:courriels?|messages?|nouvelles)\s+de\s+(?:ma|notre)\s+part)",
+     re.IGNORECASE)
++# Portuguese (Brazil), matched with accents removed: "Sem interesse? Me avise e
++# não te envio mais e-mails", "Para não receber mais, responda SAIR".
++_SAYS_IT_STOPS_PT_RE = re.compile(
++    r"(?:descadastr|\bremov(?:o|erei|emos|er|a|am)\b|\bsair\b|\bsem\s+interesse"
++    r"|\bnao\s+(?:te\s+|lhe\s+|vos\s+|o\s+|a\s+)?(?:envi|mand|escrev|contat|incomod|procur"
++    r"|perturb)\w*\s+mais\b"
++    r"|\bnao\s+(?:quer|quiser|deseja|desejar)\s+(?:mais\s+)?receber"
++    r"|\bnao\s+receber\s+mais|\bparar?\s+de\s+receber"
++    r"|\bpar(?:o|arei|amos)\s+de\s+(?:te\s+|lhe\s+)?(?:enviar|mandar|escrever))",
++    re.IGNORECASE)
+ # "Click" in French: "cliquez ici pour vous désabonner".
+ _FRENCH_CLICK_RE = re.compile(r"\bcliqu(?:ez|er|e)\b", re.IGNORECASE)
+ 
+@@ -604,7 +614,8 @@ class ComplianceConfig(BaseModel):
+             )
+         if not (_SAYS_IT_STOPS_RE.search(v) or _SAYS_IT_STOPS_HE_RE.search(v)
+                 or _SAYS_IT_STOPS_ES_RE.search(v) or _SAYS_IT_STOPS_IT_RE.search(v)
+-                or _SAYS_IT_STOPS_FR_RE.search(folded)):
++                or _SAYS_IT_STOPS_FR_RE.search(folded)
++                or _SAYS_IT_STOPS_PT_RE.search(folded)):
+             raise ValueError(
+                 "opt_out_line doesn't tell people they can stop these emails. Say so in "
+                 "any words (\"Not interested? Just let me know and I won't email you "
+diff --git a/tests/test_portuguese_opt_out.py b/tests/test_portuguese_opt_out.py
+new file mode 100644
+index 0000000..b2f065c
+--- /dev/null
++++ b/tests/test_portuguese_opt_out.py
+@@ -0,0 +1,74 @@
++"""Portuguese (Brazil) opt-outs: in replies, and in the configured opt-out line.
++
++A reply that asks to stop is honoured by rule, before the model reads it, as
++for English, Hebrew, Spanish and French. Phrases about something else, or
++held back by the rest of the sentence, are left to the model.
++"""
++
++import pytest
++
++from sellbird.agents.handler import _opt_out_reason
++from sellbird.config import ComplianceConfig
++
++
++def reason(text):
++    return _opt_out_reason(text, text)
++
++
++@pytest.mark.parametrize("text", [
++    "Por favor, me descadastre.",
++    "Quero me descadastrar dessa lista",
++    "Me tira dessa lista, por favor",
++    "Me remova da sua lista.",
++    "Remova meu e-mail do cadastro de vocês",
++    "Não me mande mais e-mails.",
++    "Não me envie mais nada",
++    "Não me escreva mais.",
++    "Para de me mandar mensagem",
++    "Parem de me enviar isso.",
++    "Não quero mais receber e-mails",
++    "Não quero receber.",
++    "Gostaria de parar de receber esses e-mails.",
++    "Não tenho interesse.",
++    "Não temos interesse no momento.",
++    "Não estou interessada, obrigada.",
++    "Não, obrigado.",
++    "não obrigada",
++    "PARE",
++    "Sair",
++    "Descadastrar, por favor",
++    "Olá Iago,\nNão tenho interesse.\nAtt, Dra. Ana",
++])
++def test_portuguese_opt_outs_are_honoured_by_rule(text):
++    assert reason(text) is not None, text
++
++
++@pytest.mark.parametrize("text", [
++    "Ele não me manda mais os relatórios, pode verificar?",
++    "Não me mande e-mail, me chama no WhatsApp.",
++    "Não tenho interesse no plano anual, mas o mensal pode ser.",
++    "Se não tiver interesse eu te aviso.",
++    "Pode me mandar mais informações?",
++    "Não, obrigado a você pela mensagem. Vamos marcar?",
++    "Quanto custa? Não tenho interesse em pagar mensalidade alta, mas quero saber.",
++    "Remova o fundo da foto antes de colocar no site.",
++    "Tenho interesse sim. Me liga amanhã?",
++])
++def test_ordinary_portuguese_is_left_to_the_model(text):
++    assert reason(text) is None, text
++
++
++@pytest.mark.parametrize("line", [
++    "Se não fizer sentido para você, é só me responder e eu não envio mais nada.",
++    "Sem interesse? Me avise e não te envio mais e-mails.",
++    "Para não receber mais, responda SAIR.",
++    "Se preferir, responda e eu removo seu contato.",
++    "Não quer mais receber? É só responder.",
++])
++def test_portuguese_opt_out_line_is_accepted(line):
++    assert ComplianceConfig(opt_out_line=line).opt_out_line == line
++
++
++def test_portuguese_sign_off_is_not_an_opt_out_line():
++    with pytest.raises(ValueError):
++        ComplianceConfig(opt_out_line="Um abraço e até breve.")
