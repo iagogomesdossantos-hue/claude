@@ -19,6 +19,7 @@
     </filter>
   </defs>
 
+  <g id="cam">
   <!-- moldura -->
   <path id="axL"  d="M98 410 V62"  pathLength="1" stroke="#111" stroke-width="2" fill="none"/>
   <path id="axB"  d="M98 410 H992" pathLength="1" stroke="#111" stroke-width="2" fill="none"/>
@@ -57,6 +58,7 @@
     <text x="846" y="441" text-anchor="middle" font-size="23" font-weight="700" fill="#111">Otimização</text>
   </g>
   <text id="LS" x="1002" y="169" font-size="21" font-weight="700" fill="#00964F" opacity="0">Setpoint</text>
+  </g>
 </svg>
 
 <script>
@@ -91,9 +93,27 @@ const fade=(el,p,dy=10)=>{el.setAttribute('opacity',p);el.setAttribute('transfor
 
 /* ---- linha do tempo (s) ---- */
 const T={ gray:[6.3,8.3], l1:8.3, pop:9.0, green:[9.3,10.9], l2:10.9, green2:[11.3,13.3], l3:13.3, set:13.5, total:15.5 };
+T.total=17;
 window.DURATION=T.total;
 
+/* ---- câmera: [tempo, centroX, centroY, zoom] ---- */
+const CAM=[[0,568.5,250,1],[7.8,568.5,250,1],[8.8,255,300,1.75],[9.2,255,300,1.75],[10.2,480,245,1.5],
+ [11.7,557,305,1.9],[12.0,557,305,1.9],[13.9,870,310,1.8],[15.0,870,310,1.8],[16.3,568.5,250,1]];
+const ss=x=>x*x*(3-2*x);
+function camAt(t){
+  if(t<=CAM[0][0])return CAM[0].slice(1);
+  for(let i=1;i<CAM.length;i++){
+    if(t<=CAM[i][0]){
+      const a=CAM[i-1],b=CAM[i],k=ss((t-a[0])/(b[0]-a[0]));
+      return [1,2,3].map(j=>a[j]+(b[j]-a[j])*k);
+    }
+  }
+  return CAM[CAM.length-1].slice(1);
+}
+
 function setT(t){
+  const [cx,cy,z]=camAt(t);
+  $('cam').setAttribute('transform','translate(568.5 250) scale('+z+') translate('+(-cx)+' '+(-cy)+')');
   /* 1. moldura */
   setDash($('axL'),eio(prog(t,0,.9)));
   setDash($('axB'),eio(prog(t,.15,1.1)));
