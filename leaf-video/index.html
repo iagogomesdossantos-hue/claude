@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Leaf – animação do gráfico</title>
+<style>
+  html,body{margin:0;height:100%;background:#fff;overflow:hidden}
+  svg{width:100vw;height:100vh;display:block}
+  text{font-family:'Inter','Inter Display',system-ui,sans-serif}
+</style>
+</head>
+<body>
+<svg id="s" viewBox="-20 -10 1177 520" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <clipPath id="cTop"><rect id="cTopR" x="98" y="50" width="0" height="30"/></clipPath>
+    <clipPath id="cSig"><rect id="cSigR" x="90" y="0" width="0" height="500"/></clipPath>
+    <filter id="sh" x="-30%" y="-40%" width="160%" height="200%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b3d24" flood-opacity=".18"/>
+    </filter>
+  </defs>
+
+  <!-- moldura -->
+  <path id="axL"  d="M98 410 V62"  pathLength="1" stroke="#111" stroke-width="2" fill="none"/>
+  <path id="axB"  d="M98 410 H992" pathLength="1" stroke="#111" stroke-width="2" fill="none"/>
+  <path id="div1" d="M413 62 V410" pathLength="1" stroke="#111" stroke-width="2" fill="none"/>
+  <path id="div2" d="M701 62 V410" pathLength="1" stroke="#111" stroke-width="2" fill="none"/>
+  <path d="M98 65 H992" stroke="#111" stroke-width="2" stroke-dasharray="5 4" fill="none" clip-path="url(#cTop)"/>
+
+  <text id="tLimite" text-anchor="middle" font-size="23" font-weight="700" fill="#111">Limite de Processo</text>
+  <text id="tVar" text-anchor="middle" font-size="19" font-weight="700" fill="#111">Variável de Processo</text>
+
+  <!-- sinal do processo (preto) -->
+  <path id="sig" d="" fill="none" stroke="#111" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#cSig)"/>
+
+  <!-- linha do Leaf -->
+  <path id="gray"  fill="none" stroke="#B9BFBB" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" pathLength="1"/>
+  <path id="green" fill="none" stroke="#19E38A" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" pathLength="1"/>
+  <g id="dots" fill="#19E38A"></g>
+  <circle id="tip" r="6" fill="#B9BFBB" opacity="0"/>
+
+  <!-- popup do Leaf -->
+  <circle id="ring" cx="413" cy="243" r="6" fill="none" stroke="#19E38A" stroke-width="2.5" opacity="0"/>
+  <path id="conn" d="M413 144 V237" stroke="#19E38A" stroke-width="2" fill="none" pathLength="1"/>
+  <g id="pop" opacity="0">
+    <g filter="url(#sh)">
+      <rect x="349" y="98" width="128" height="46" rx="23" fill="#fff" stroke="#19E38A" stroke-width="2"/>
+    </g>
+    <circle cx="374" cy="121" r="16" fill="#19E38A"/>
+    <g transform="translate(374 121) scale(.95) translate(-12 -12)">
+      <path d="M4 20 C4 11 9 5 20 4 C20 14 14 20 4 20 Z" fill="#fff"/>
+      <path d="M5 19 L14 10" stroke="#19E38A" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+    </g>
+    <text x="400" y="128.5" font-size="21" font-weight="700" fill="#0b2e1c">Leaf</text>
+  </g>
+
+  <!-- rótulos dos blocos -->
+  <g id="L1" opacity="0">
+    <text x="255" y="441" text-anchor="middle" font-size="23" font-weight="700" fill="#111">Controle Tradicional</text>
+    <text x="255" y="463" text-anchor="middle" font-size="14" fill="#555">(variabilidade e desperdício)</text>
+  </g>
+  <g id="L2" opacity="0">
+    <text x="557" y="441" text-anchor="middle" font-size="23" font-weight="700" fill="#111">Estabilidade</text>
+  </g>
+  <g id="L3" opacity="0">
+    <text x="846" y="441" text-anchor="middle" font-size="23" font-weight="700" fill="#111">Otimização</text>
+  </g>
+  <text id="LS" x="1002" y="169" font-size="21" font-weight="700" fill="#00964F" opacity="0">Setpoint</text>
+</svg>
+
+<script>
+const $=id=>document.getElementById(id);
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const prog=(t,a,b)=>clamp((t-a)/(b-a));
+const eo=x=>1-Math.pow(1-x,3);
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const back=x=>{const c1=1.9,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+
+/* ---- dados ---- */
+const SIG=[[101,342],[126,181],[148,350],[172,178],[192,356],[214,191],[236,390],[263,178],[280,284],[304,150],[326,335],[347,208],[369,349],[393,172],[413,207],
+[420,245],[432,227],[443,236],[454,263],[462,230],[471,258],[481,232],[489,263],[497,230],[505,240],[511,204],[519,236],[526,238],[537,262],[550,244],[556,262],[570,240],[580,265],[590,240],[598,258],[606,235],[611,218],[620,238],[635,241],[645,212],[650,222],[657,247],[669,226],[672,190],[681,236],[690,343],[698,293],
+[701,312],[715,188],[730,248],[740,213],[750,222],[762,242],[775,238],[780,203],[790,232],[797,258],[806,216],[812,200],[818,215],[826,202],[836,213],[846,205],[852,214],[862,150],[870,178],[878,220],[888,168],[900,212],[910,155],[918,190],[930,155],[937,180],[948,148],[955,165],[962,145],[968,168],[976,150],[984,175],[991,188]];
+const toD=p=>p.map((q,i)=>(i?'L':'M')+q[0]+' '+q[1]).join(' ');
+$('sig').setAttribute('d',toD(SIG));
+
+const GRAY=[[98,243],[413,243]];
+const GREEN=[[413,243],[701,243],[701,231],[806,231],[806,213],[851,213],[851,163],[990,163]];
+$('gray').setAttribute('d',toD(GRAY));
+$('green').setAttribute('d',toD(GREEN));
+const gl=$('gray').getTotalLength(), vl=$('green').getTotalLength();
+const cum=[0];for(let i=1;i<GREEN.length;i++)cum.push(cum[i-1]+Math.hypot(GREEN[i][0]-GREEN[i-1][0],GREEN[i][1]-GREEN[i-1][1]));
+const f701=cum[1]/cum[cum.length-1];
+const dotIdx=[3,4,5,6];
+dotIdx.forEach(i=>{const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',GREEN[i][0]);c.setAttribute('cy',GREEN[i][1]);c.setAttribute('r',7);c.setAttribute('opacity',0);$('dots').appendChild(c)});
+
+const setDash=(el,p)=>{el.style.strokeDasharray='1 2';el.style.strokeDashoffset=String(1-p);el.style.opacity=p<=0?0:1};
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,k)=>'rgb('+hex(a).map((v,i)=>Math.round(v+(hex(b)[i]-v)*k)).join(',')+')';
+const fade=(el,p,dy=10)=>{el.setAttribute('opacity',p);el.setAttribute('transform','translate(0 '+(dy*(1-p))+')')};
+
+/* ---- linha do tempo (s) ---- */
+const T={ gray:[6.3,8.3], l1:8.3, pop:9.0, green:[9.3,10.9], l2:10.9, green2:[11.3,13.3], l3:13.3, set:13.5, total:15.5 };
+window.DURATION=T.total;
+
+function setT(t){
+  /* 1. moldura */
+  setDash($('axL'),eio(prog(t,0,.9)));
+  setDash($('axB'),eio(prog(t,.15,1.1)));
+  $('cTopR').setAttribute('width',894*eio(prog(t,.3,1.3)));
+  setDash($('div1'),eio(prog(t,.7,1.4)));
+  setDash($('div2'),eio(prog(t,.85,1.55)));
+  const pl=eo(prog(t,1.1,1.7)), pv=eo(prog(t,1.25,1.85));
+  $('tLimite').setAttribute('x',545);$('tLimite').setAttribute('y',45);$('tLimite').setAttribute('opacity',pl);
+  $('tLimite').setAttribute('transform','translate(0 '+(-10*(1-pl))+')');
+  $('tVar').setAttribute('opacity',pv);
+  $('tVar').setAttribute('transform','translate('+(78-10*(1-pv))+' 240) rotate(-90)');
+
+  /* 2. sinal do processo se forma (por x, bloco a bloco) */
+  $('cSigR').setAttribute('width',(992-90)*prog(t,1.9,5.9));
+
+  /* 3. linha do Leaf */
+  const gp=eio(prog(t,...T.gray));
+  setDash($('gray'),gp);
+  let fp=0;
+  if(t<T.green2[0]) fp=f701*eio(prog(t,...T.green));
+  else fp=f701+(1-f701)*eio(prog(t,...T.green2));
+  setDash($('green'),fp);
+
+  // pontos de degrau
+  [...$('dots').children].forEach((c,k)=>{
+    const d=fp*vl-cum[dotIdx[k]];
+    const s=d<0?0:back(clamp(d/30));
+    c.setAttribute('opacity',d<0?0:1);
+    c.setAttribute('transform','translate('+GREEN[dotIdx[k]][0]+' '+GREEN[dotIdx[k]][1]+') scale('+s+') translate('+(-GREEN[dotIdx[k]][0])+' '+(-GREEN[dotIdx[k]][1])+')');
+  });
+
+  // ponta da linha
+  const tip=$('tip');
+  let pt,col;
+  if(t<T.green[0]){pt=$('gray').getPointAtLength(gp*gl);col='#B9BFBB'}
+  else{pt=$('green').getPointAtLength(fp*vl);col=mix('#B9BFBB','#19E38A',prog(t,T.pop,T.green[0]+.2))}
+  tip.setAttribute('cx',pt.x);tip.setAttribute('cy',pt.y);tip.setAttribute('fill',col);
+  tip.setAttribute('opacity',(prog(t,T.gray[0],T.gray[0]+.2))*(1-prog(t,T.l3,T.l3+.4)));
+
+  /* 4. popup do Leaf */
+  const pp=prog(t,T.pop,T.pop+.55);
+  const pop=$('pop');
+  pop.setAttribute('opacity',clamp(pp*3));
+  const sc=back(pp);
+  pop.setAttribute('transform','translate(413 144) scale('+sc+') translate(-413 -144)');
+  setDash($('conn'),eo(prog(t,T.pop+.25,T.pop+.7)));
+  const rp=prog(t,T.pop+.5,T.pop+1.4);
+  $('ring').setAttribute('r',6+34*eo(rp));
+  $('ring').setAttribute('opacity',rp<=0?0:(1-rp)*.8);
+
+  /* 5. rótulos */
+  fade($('L1'),eo(prog(t,T.l1,T.l1+.5)));
+  fade($('L2'),eo(prog(t,T.l2,T.l2+.5)));
+  fade($('L3'),eo(prog(t,T.l3,T.l3+.5)));
+  const sp=eo(prog(t,T.set,T.set+.5));
+  $('LS').setAttribute('opacity',sp);
+  $('LS').setAttribute('transform','translate('+(-12*(1-sp))+' 0)');
+}
+window.setT=setT;
+setT(0);
+
+if(!window.__RECORD){           // pré-visualização no navegador
+  let t0=performance.now();
+  (function loop(){
+    const t=((performance.now()-t0)/1000)%(T.total+1);
+    setT(Math.min(t,T.total));requestAnimationFrame(loop);
+  })();
+}
+</script>
+</body>
+</html>
