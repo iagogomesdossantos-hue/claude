@@ -10,7 +10,7 @@
 </style>
 </head>
 <body>
-<svg id="s" viewBox="-20 4 1177 600" xmlns="http://www.w3.org/2000/svg">
+<svg id="s" viewBox="-20 4 1177 620" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <clipPath id="cTop"><rect id="cTopR" x="98" y="50" width="0" height="30"/></clipPath>
     <clipPath id="cSig"><rect id="cSigR" x="90" y="0" width="0" height="520"/></clipPath>
@@ -84,6 +84,11 @@
     <path d="M688 530 H716" stroke="#00F08A" stroke-width="3.2" stroke-linecap="round"/>
     <text x="724" y="534.5">Setpoint (Leaf / Sunflower)</text>
   </g>
+  <!-- aviso fixo (sem animação) -->
+  <g id="disc" font-size="15.5" fill="#555" text-anchor="middle">
+    <text x="545" y="575">Apenas o <tspan font-weight="700" fill="#00964F">Sunflower</tspan> busca alcançar o limite de processo (pontilhado vermelho superior).</text>
+    <text x="545" y="597">Quanto mais perto do limite, mais otimizado: melhor aproveitamento da capacidade máxima do processo.</text>
+  </g>
   </g>
 </svg>
 
@@ -154,8 +159,8 @@ const T={ gray:[6.3,8.3], l1:8.3, pop:9.0, green:[9.3,10.9], l2:10.9, green2:[11
 window.DURATION=T.total;
 
 /* ---- câmera: [tempo, centroX, centroY, zoom] (zoom leve) ---- */
-const CAM=[[0,568.5,304,1],[7.8,568.5,304,1],[8.8,300,302,1.3],[9.2,300,302,1.3],[10.2,430,302,1.25],
- [11.7,557,302,1.35],[12.0,557,302,1.35],[13.9,780,302,1.3],[15.0,780,302,1.3],[16.3,568.5,304,1]];
+const CAM=[[0,568.5,314,1],[7.8,568.5,314,1],[8.8,300,312,1.3],[9.2,300,312,1.3],[10.2,430,312,1.25],
+ [11.7,557,312,1.35],[12.0,557,312,1.35],[13.9,780,312,1.3],[15.0,780,312,1.3],[16.3,568.5,314,1]];
 const ss=x=>x*x*(3-2*x);
 function camAt(t){
   if(t<=CAM[0][0])return CAM[0].slice(1);
@@ -167,7 +172,7 @@ function camAt(t){
 
 function setT(t){
   const [cx,cy,z]=camAt(t);
-  $('cam').setAttribute('transform','translate(568.5 304) scale('+z+') translate('+(-cx)+' '+(-cy)+')');
+  $('cam').setAttribute('transform','translate(568.5 314) scale('+z+') translate('+(-cx)+' '+(-cy)+')');
 
   /* moldura */
   setDash($('axL'),eio(prog(t,0,.9)));
