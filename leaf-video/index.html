@@ -14,6 +14,9 @@
   <defs>
     <clipPath id="cTop"><rect id="cTopR" x="98" y="50" width="0" height="30"/></clipPath>
     <clipPath id="cSig"><rect id="cSigR" x="90" y="0" width="0" height="520"/></clipPath>
+    <filter id="sh2" x="-10%" y="-20%" width="120%" height="150%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3.5" flood-color="#000" flood-opacity=".12"/>
+    </filter>
     <filter id="sh" x="-30%" y="-40%" width="160%" height="200%">
       <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b3d24" flood-opacity=".18"/>
     </filter>
@@ -55,15 +58,15 @@
   <!-- rótulos dos blocos -->
   <g id="L1" opacity="0">
     <text x="255" y="477" text-anchor="middle" font-size="23" font-weight="700" fill="#111">Controle Tradicional</text>
-    <text x="255" y="508" text-anchor="middle" font-size="14" fill="#555">(variabilidade e desperdício)</text>
+    <text x="255" y="497" text-anchor="middle" font-size="14" fill="#555">(variabilidade e desperdício)</text>
   </g>
   <g id="L2" opacity="0">
     <text x="557" y="477" text-anchor="middle" font-size="23" font-weight="700" fill="#111">Estabilidade</text>
-    <text x="557" y="508" text-anchor="middle" font-size="14" fill="#555">(Leaf estabilizando a variável)</text>
+    <text x="557" y="497" text-anchor="middle" font-size="14" fill="#555">(Leaf estabilizando a variável)</text>
   </g>
   <g id="L3" opacity="0">
     <text x="846" y="477" text-anchor="middle" font-size="23" font-weight="700" fill="#111">Otimização</text>
-    <text x="846" y="508" text-anchor="middle" font-size="14" fill="#555">(Sunflower otimizando o setpoint)</text>
+    <text x="846" y="497" text-anchor="middle" font-size="14" fill="#555">(Sunflower otimizando o setpoint)</text>
   </g>
   <path id="opRef" d="M701 243 H992" stroke="#8A908C" stroke-width="1.8" stroke-dasharray="1.5 4" stroke-linecap="round" fill="none" opacity="0"/>
   <g id="LO" opacity="0" font-size="13" font-style="italic" fill="#6b706d">
@@ -77,21 +80,22 @@
 
   <!-- legenda -->
   <g id="leg" opacity="0" font-size="12.5" fill="#444">
-    <path d="M298 560 H326" stroke="#D64545" stroke-width="2" stroke-dasharray="1.5 4" stroke-linecap="round"/>
-    <text x="334" y="564.5">Limite de processo</text>
-    <path d="M487 560 H515" stroke="#3535E6" stroke-width="1.8"/>
-    <text x="523" y="564.5">Variável de processo</text>
-    <path d="M703 560 H731" stroke="#00F08A" stroke-width="3.2" stroke-linecap="round"/>
-    <text x="739" y="564.5">Setpoint (Leaf / Sunflower)</text>
+    <path d="M298 545 H326" stroke="#D64545" stroke-width="2" stroke-dasharray="1.5 4" stroke-linecap="round"/>
+    <text x="334" y="549.5">Limite de processo</text>
+    <path d="M487 545 H515" stroke="#3535E6" stroke-width="1.8"/>
+    <text x="523" y="549.5">Variável de processo</text>
+    <path d="M703 545 H731" stroke="#00F08A" stroke-width="3.2" stroke-linecap="round"/>
+    <text x="739" y="549.5">Setpoint (Leaf / Sunflower)</text>
   </g>
   <!-- popup explicativo do Sunflower -->
   <g id="pop2" opacity="0">
-    <g filter="url(#sh)"><rect x="706" y="300" width="282" height="100" rx="14" fill="#F3F4F3"/></g>
-    <g font-size="12.5" fill="#1b1d1c">
-      <text x="722" y="324">Só o <tspan font-weight="700" fill="#00964F">Sunflower</tspan> busca alcançar o limite</text>
-      <text x="722" y="342">de processo (pontilhado vermelho).</text>
-      <text x="722" y="364">Quanto mais perto, mais otimizado:</text>
-      <text x="722" y="382">melhor uso da capacidade máxima.</text>
+    <g filter="url(#sh2)"><rect x="708" y="286" width="282" height="116" rx="12" fill="#F2F2F2"/></g>
+    <g font-size="13.5" fill="#111">
+      <text x="726" y="313">Só o <tspan font-weight="700">Sunflower</tspan> busca alcançar o</text>
+      <text x="726" y="331.5">limite de processo (pontilhado</text>
+      <text x="726" y="350">vermelho). Quanto mais perto,</text>
+      <text x="726" y="368.5">mais otimizado: melhor uso da</text>
+      <text x="726" y="387">capacidade máxima do processo.</text>
     </g>
   </g>
   </g>
@@ -160,12 +164,12 @@ const mix=(a,b,k)=>'rgb('+hex(a).map((v,i)=>Math.round(v+(hex(b)[i]-v)*k)).join(
 const fade=(el,p,dy=10)=>{el.setAttribute('opacity',p);el.setAttribute('transform','translate(0 '+(dy*(1-p))+')')};
 
 /* ---- linha do tempo (s) ---- */
-const T={ gray:[6.3,8.3], l1:8.3, pop:9.0, green:[9.3,10.9], l2:10.9, green2:[11.3,13.3], l3:13.3, set:13.5, total:17 };
+const T={ gray:[6.3,8.3], l1:8.3, pop:9.0, green:[9.3,10.9], l2:10.9, green2:[11.3,13.3], l3:13.3, set:13.5, total:20.5 };
 window.DURATION=T.total;
 
 /* ---- câmera: [tempo, centroX, centroY, zoom] (zoom leve) ---- */
 const CAM=[[0,568.5,314,1],[7.8,568.5,314,1],[8.8,300,330,1.3],[9.2,300,330,1.3],[10.2,430,330,1.25],
- [11.7,557,330,1.35],[12.0,557,330,1.35],[13.9,780,330,1.3],[15.0,780,330,1.3],[16.3,568.5,314,1]];
+ [11.7,557,330,1.35],[12.0,557,330,1.35],[13.9,780,330,1.3],[18.6,780,330,1.3],[19.9,568.5,314,1]];
 const ss=x=>x*x*(3-2*x);
 function camAt(t){
   if(t<=CAM[0][0])return CAM[0].slice(1);
@@ -188,7 +192,7 @@ function setT(t){
   $('grid').setAttribute('opacity',eo(prog(t,.6,1.6)));
   $('ticks').setAttribute('opacity',eo(prog(t,1.0,1.8)));
   $('leg').setAttribute('opacity',eo(prog(t,1.8,2.5)));
-  $('shade').setAttribute('opacity',eo(prog(t,.9,1.6))*(1-eio(prog(t,T.pop,T.pop+1.1))));
+  $('shade').setAttribute('opacity',eo(prog(t,.9,1.6)));
   const pl=eo(prog(t,1.1,1.7)), pv=eo(prog(t,1.25,1.85));
   $('tLimite').setAttribute('x',545);$('tLimite').setAttribute('y',45);$('tLimite').setAttribute('opacity',pl);
   $('tLimite').setAttribute('transform','translate(0 '+(-10*(1-pl))+')');
@@ -237,7 +241,7 @@ function setT(t){
   $('LO').setAttribute('transform','translate('+(-12*(1-sp))+' 0)');
   const p2=prog(t,14.0,14.6), P=$('pop2');
   P.setAttribute('opacity',clamp(p2*3));
-  P.setAttribute('transform','translate(847 350) scale('+(0.85+0.15*back(p2))+') translate(-847 -350)');
+  P.setAttribute('transform','translate(849 344) scale('+(0.85+0.15*back(p2))+') translate(-849 -344)');
   $('LS').setAttribute('opacity',sp);
   $('LS').setAttribute('transform','translate('+(-12*(1-sp))+' 0)');
 }
